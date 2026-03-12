@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script>
+  if (localStorage.getItem('gestor_logged') === '1') {
+    document.documentElement.style.setProperty('--login-display', 'none');
+  }
+</script>
+  <title>StockManager — Sistema de Gestão</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3Cg transform='translate(4,4)'%3E%3Cpolygon points='12,1 22,6 22,18 12,23 2,18 2,6' fill='%231e40af'/%3E%3Cpolygon points='12,1 22,6 12,11 2,6' fill='%2393c5fd'/%3E%3Cpolygon points='12,11 22,6 22,18 12,23' fill='%232563eb'/%3E%3Cpolygon points='12,11 2,6 2,18 12,23' fill='%233b82f6'/%3E%3C/g%3E%3C/svg%3E"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="loginPage" class="login-page">
+  <div class="login-grid"></div>
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="login-brand-icon">
+        <svg viewBox="0 0 24 24"><polygon points="12,2 22,7 22,17 12,22 2,17 2,7" fill="white" opacity="0.15"/><polygon points="12,2 22,7 12,12 2,7" fill="white" opacity="0.95"/><polygon points="12,12 22,7 22,17 12,22" fill="white" opacity="0.5"/><polygon points="12,12 2,7 2,17 12,22" fill="white" opacity="0.75"/></svg>
+      </div>
+      <div>
+        <div class="login-brand-name">StockManager</div>
+        <div class="login-brand-tag">Sistema de Gestão</div> 
+      </div>
+    </div>
+    <div class="login-hero">
+      <h1>Gestão de <span>Produtos</span> e <span>Categorias</span></h1>
+      <p>Plataforma completa para gestão de produtos e categorias, com controle de estoque, indicadores em tempo real e integração direta com sua base de dados.</p>
+    </div>
+    <div class="login-features">
+      <div class="login-feature"><div class="login-feature-dot"></div><span>Controle total do seu estoque em tempo real.</span></div>
+      <div class="login-feature"><div class="login-feature-dot"></div><span>Cadastre, edite e remova produtos e categorias com facilidade.</span></div>
+      <div class="login-feature"><div class="login-feature-dot"></div><span>Organize produtos por categorias personalizadas.</span></div>
+      <div class="login-feature"><div class="login-feature-dot"></div><span>Visualize métricas e gráficos do seu negócio.</span></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-card-header">
+        <div class="login-card-title">Acesso ao Sistema</div>
+        <div class="login-card-sub">Informe suas credenciais para continuar</div>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Usuário</label>
+        <input class="login-input" id="loginUser" type="text" placeholder="Digite seu usuário"/>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Senha</label>
+        <input class="login-input" id="loginPass" type="password" placeholder="••••••••"/>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Entrar no sistema</button>
+      <div class="login-forgot" onclick="alert('Entre em contato com o administrador do sistema para redefinir sua senha.')">Esqueci minha senha</div>
+    </div>
+  </div>
+</div>
+
+<div id="appPage" class="app hidden">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 22,7 22,17 12,22 2,17 2,7" fill="white" opacity="0.15"/><polygon points="12,2 22,7 12,12 2,7" fill="white" opacity="0.95"/><polygon points="12,12 22,7 22,17 12,22" fill="white" opacity="0.5"/><polygon points="12,12 2,7 2,17 12,22" fill="white" opacity="0.75"/></svg>
+        </div>
+        <div class="logo-text">
+          <h1>StockManager</h1>
+          <p>Sistema de Gestão</p>
+        </div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-group-label">Principal</div>
+        <button class="nav-item active" onclick="showSection('dashboard', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Catálogo</div>
+        <button class="nav-item" onclick="showSection('produtos', this)">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Produtos
+          <span class="nav-count" id="navCountProdutos">—</span>
+        </button>
+        <button class="nav-item" onclick="showSection('categorias', this)">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Categorias
+          <span class="nav-count" id="navCountCategorias">—</span>
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-row">
+        <div class="user-avatar">A</div>
+        <div>
+          <div class="user-info-name">Administrador</div>
+          <div class="user-info-role">Acesso Total</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Sair do sistema">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="api-bar">
+      <span>API:</span>
+      <input type="text" id="apiUrlInput" value="https://localhost:7007" oninput="updateApiUrl(this.value)"/>
+      <div class="api-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Verificando...</span>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="testConnection()" style="color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.05)">Testar</button>
+    </div>
+
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span class="breadcrumb-home">StockManager</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current" id="breadcrumbCurrent">Dashboard</span>
+      </div>
+      <div class="topbar-right" id="topbarActions"></div>
+    </div>
+
+    <div class="content">
+
+      <div class="section active" id="section-dashboard">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Dashboard</h2>
+            <p>Visão geral do catálogo de produtos</p>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label">Total de Produtos</div>
+              <div class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+            </div>
+            <div class="stat-value" id="statProdutos">—</div>
+            <div class="stat-footer">itens cadastrados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label">Categorias</div>
+              <div class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+            </div>
+            <div class="stat-value" id="statCategorias">—</div>
+            <div class="stat-footer">grupos de produtos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label">Valor em Estoque</div>
+              <div class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            </div>
+            <div class="stat-value" id="statValor">—</div>
+            <div class="stat-footer">preço × estoque total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label">Estoque Baixo</div>
+              <div class="stat-icon stat-icon-yellow"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            </div>
+            <div class="stat-value" id="statBaixoEstoque">—</div>
+            <div class="stat-footer">produtos com ≤ 5 unidades</div>
+          </div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Preço por Produto</div>
+                <div class="card-subtitle">Comparativo de valores unitários</div>
+              </div>
+            </div>
+            <canvas id="chartPrecos" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Produtos por Categoria</div>
+                <div class="card-subtitle">Distribuição do catálogo</div>
+              </div>
+            </div>
+            <canvas id="chartCategorias" height="200"></canvas>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <span class="table-toolbar-title">Produtos Recentes</span>
+          </div>
+          <table>
+            <thead><tr><th>Produto</th><th>Categoria</th><th>Preço Unit.</th><th>Estoque</th><th>Status</th></tr></thead>
+            <tbody id="dashboardTable">
+              <tr class="loading-row"><td colspan="5"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section" id="section-produtos">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Produtos</h2>
+            <p>Gerencie o catálogo completo de produtos</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalProduto()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Produto
+          </button>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar por nome ou descrição..." oninput="filterProdutos(this.value)"/>
+          </div>
+          <select class="filter-select" id="filterCategoria" onchange="filterProdutos()">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>ID</th><th>Produto</th><th>Preço</th><th>Estoque</th><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="produtosTable">
+              <tr class="loading-row"><td colspan="7"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section" id="section-categorias">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Categorias</h2>
+            <p>Organize seus produtos por categoria</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalCategoria()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova Categoria
+          </button>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar categoria..." oninput="filterCategorias(this.value)"/>
+          </div>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>Descrição</th><th>Produtos</th><th>Ações</th></tr></thead>
+            <tbody id="categoriasTable">
+              <tr class="loading-row"><td colspan="5"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalProduto">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-header-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <span class="modal-title" id="modalProdutoTitle">Novo Produto</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalProduto')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="produtoId"/>
+      <div class="form-section">
+        <div class="form-section-title">Informações Básicas</div>
+        <div class="form-group">
+          <label class="form-label">Nome <span class="required">*</span></label>
+          <input class="form-input" id="produtoNome" placeholder="Ex: Coca-Cola 350ml"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <textarea class="form-textarea" id="produtoDescricao" placeholder="Descrição detalhada do produto..."></textarea>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Preço e Estoque</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Preço (R$) <span class="required">*</span></label>
+            <input class="form-input" type="number" step="0.01" id="produtoPreco" placeholder="0,00"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Qtd. Estoque <span class="required">*</span></label>
+            <input class="form-input" type="number" id="produtoEstoque" placeholder="0"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Classificação</div>
+        <div class="form-group">
+          <label class="form-label">Categoria <span class="required">*</span></label>
+          <select class="form-select" id="produtoCategoriaId"><option value="">Selecione uma categoria</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL da Imagem</label>
+          <input class="form-input" id="produtoImagemUrl" placeholder="https://exemplo.com/imagem.jpg"/>
+          <div class="form-hint">Opcional — link para imagem do produto</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalProduto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduto()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Salvar Produto
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalCategoria">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-header-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+        <span class="modal-title" id="modalCategoriaTitle">Nova Categoria</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalCategoria')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="categoriaId"/>
+      <div class="form-group">
+        <label class="form-label">Nome <span class="required">*</span></label>
+        <input class="form-input" id="categoriaNome" placeholder="Ex: Bebidas"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição</label>
+        <textarea class="form-textarea" id="categoriaDescricao" placeholder="Descrição da categoria..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">URL da Imagem</label>
+        <input class="form-input" id="categoriaImagemUrl" placeholder="https://exemplo.com/imagem.jpg"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalCategoria')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCategoria()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Salvar Categoria
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="script.js"></script>
+</body>
+</html>
